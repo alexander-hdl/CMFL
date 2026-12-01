@@ -15,13 +15,13 @@ export function register({ test, assert, eq }) {
     eq(s.dict, null); eq(s.quiz, null);
   });
 
-  test("Дым 2: четыре вкладки на 1280 и 390 — виден один раздел, без горизонтальной прокрутки, кнопки от 48 px", async ({ page, shot }) => {
+  test("Дым 2: пять вкладок на 1280 и 390 — виден один раздел, без горизонтальной прокрутки, кнопки от 48 px", async ({ page, shot }) => {
     for (const [w, h] of [[1280, 800], [390, 844]]) {
       await page.setViewportSize({ width: w, height: h });
-      for (const t of ["abc", "card", "dict", "quiz"]) {
+      for (const t of ["abc", "card", "dict", "quiz", "words"]) {
         await click(page, `.tabs [data-tab="${t}"]`);
         const r = await page.evaluate(() => ({
-          visible: ["abc", "card", "dict", "quiz"].filter((k) => !document.getElementById("p-" + k).hidden),
+          visible: ["abc", "card", "dict", "quiz", "words"].filter((k) => !document.getElementById("p-" + k).hidden),
           small: [...document.querySelectorAll("button")]
             .filter((b) => b.offsetParent && !b.closest(".tile"))
             .map((b) => [b.textContent.trim() || b.getAttribute("aria-label"), Math.round(b.getBoundingClientRect().height)])
