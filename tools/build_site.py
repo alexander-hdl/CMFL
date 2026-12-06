@@ -31,6 +31,7 @@ PAGES = [
     ("trenazhery.html", "trenazhery.html", "Тренировочная арена", "Арена", "#0e1d27", "arena"),
     ("plan-9-let.html", "plan.html", "План: планшет и диктанты", "План", "#f6f7f3", "plan"),
     ("komiksy.html", "komiksy.html", "Студия комиксов", "Комиксы", "#eef0f4", "comics"),
+    ("slovarnye-slova.html", "slova.html", "Словарные слова", "Слова", "#e8f1ea", "slova"),
 ]
 
 # Texts shown where a feature needs claude.ai; each must exist in the source.
@@ -63,6 +64,7 @@ def page(src_name, out_name, name, color, icon):
             raise SystemExit(f"{src_name}: expected one copy of {old!r}")
         s = s.replace(old, new)
     s = relink(s)
+    s = re.sub(r"^<!DOCTYPE html>\s*", "", s, flags=re.I)  # pages published from a file start with a doctype
     cut = s.index("</style>") + len("</style>")
     head, body = s[:cut].strip(), s[cut:].strip()
     manifest = f"manifest-{icon}.webmanifest"
@@ -134,6 +136,7 @@ footer a { color: var(--accent); }
   <div class="cards">
     <a class="card" href="trenazhery.html"><img src="icons/arena-192.png" alt=""><div><b>Тренировочная арена</b><span>Для сына: «Тренировка дня», счёт, чтение, слова, игры вместе</span></div></a>
     <a class="card" href="plan.html"><img src="icons/plan-192.png" alt=""><div><b>План для родителей</b><span>6 недель, распорядок, диктанты, планшет, дневник открытий</span></div></a>
+    <a class="card" href="slova.html"><img src="icons/slova-192.png" alt=""><div><b>Словарные слова</b><span>Для сына: слова из орфографического словаря, звёзды, бонусы и призы</span></div></a>
     <a class="card" href="komiksy.html"><img src="icons/comics-192.png" alt=""><div><b>Студия комиксов</b><span>Для пера XP-PEN: рисовать и писать реплики</span></div></a>
   </div>
   <div class="note">
