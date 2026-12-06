@@ -314,6 +314,7 @@
   - [`apps/oborona-tablicy/`](apps/oborona-tablicy/README.md) — «Оборона таблицы», защита крепости, где оружие — таблица умножения, по заданию из `prompts/`.
   - [`apps/ferma/`](apps/ferma/README.md) — «Ферма у реки», спокойная ферма в духе Stardew Valley по заданию из `prompts/`: часы, деньги и сдача, посев и урожай, записки соседей.
   - [`apps/angliyskie-bukvy/`](apps/angliyskie-bukvy/README.md) — «Английские буквы»: печатные и письменные английские буквы, названия вслух, диктант по прописям, «Найди букву» и словарный диктант по своим спискам слов: [claude.ai/artifact/VWWuDbAsZXkaUSrAkvTdkT](https://claude.ai/artifact/VWWuDbAsZXkaUSrAkvTdkT).
+  - [`apps/slovarnye-slova/`](apps/slovarnye-slova/README.md) — «Словарные слова»: 97 слов из орфографического словаря учебника русского языка, три задания, звёзды за слова без ошибок, штраф за ошибку, бонусы и призы от родителей: [claude.ai/artifact/7vze8ucKKAjaH968AMRcv8](https://claude.ai/artifact/7vze8ucKKAjaH968AMRcv8).
 - [`research/08-russkiy-yazyk-9-let.md`](research/08-russkiy-yazyk-9-let.md) — русский язык в 9 лет: разбор диктантов по типам ошибок, мини-диктанты, морфологические игры, чтение, книги, когда к логопеду.
 - [`research/09-planshet-9-let.md`](research/09-planshet-9-let.md) — планшет в 9 лет: Shorts и Brawl Stars, пошаговая настройка iPad и Android, «последний матч», детский договор.
 - [`research/10-chtenie-interaktiv.md`](research/10-chtenie-interaktiv.md) — чтение: «таблица Брагиса» (скорее всего, Шульте), скорочтение, что реально работает, компьютерные инструменты.

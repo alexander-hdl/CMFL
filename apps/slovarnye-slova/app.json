@@ -1,0 +1,12 @@
+{
+  "name": "Словарные слова",
+  "short": "Слова",
+  "source": "slovarnye-slova.html",
+  "out": "slova.html",
+  "color": "#1c7a4c",
+  "icon": "slova",
+  "order": 36,
+  "card": "Для сына: слова из орфографического словаря, звёзды, бонусы и призы",
+  "artifact": "7vze8ucKKAjaH968AMRcv8",
+  "tests": "tests"
+}
