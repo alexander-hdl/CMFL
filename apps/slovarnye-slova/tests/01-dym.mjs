@@ -70,6 +70,39 @@ export function register({ test, assert, eq }) {
     eq((await st(page)).S.stars, 8);
   });
 
+  test("Дым 6: буквы при вводе — верные зелёные, неверная красная и сразу ошибка; рамки слов в словаре", async ({ page }) => {
+    await click(page, '.mode[data-v="look"]');
+    await click(page, "#r-start");
+    const w = (await st(page)).round.word;
+    await page.waitForSelector("#r-type", { timeout: 9000 });
+    await page.locator("#r-type").pressSequentially(w.slice(0, 2));
+    eq(await page.evaluate(() => [...document.querySelectorAll("#r-echo span")].map((x) => x.className)), ["g", "g"]);
+    await page.locator("#r-type").pressSequentially("ъ");
+    eq(await page.evaluate(() => document.querySelector("#r-echo span:last-child").className), "r");
+    await page.waitForFunction(() => window.OT.state().round.phase === "fix");
+    let s = await st(page);
+    eq(s.S.words[w.toLowerCase()].h, 1, "после ошибки рамка красная");
+    await page.fill("#r-type", w); await page.keyboard.press("Enter");
+    await click(page, "#r-stop");
+    await click(page, '.tabs [data-tab="dict"]');
+    eq(await page.locator("#d-list .w.red").count(), 1); eq(await page.locator("#d-list .w.green").count(), 0);
+    // три верных ответа подряд после ошибки: рамка зеленеет, +5 за победу и +15 за выученное слово
+    await page.evaluate((k) => { const d = JSON.parse(localStorage.getItem("rus-slova-v1")); d.words[k].b = 2; d.updatedAt += 1; localStorage.setItem("rus-slova-v1", JSON.stringify(d)); }, w.toLowerCase());
+    await page.reload(); await page.waitForFunction(() => window.OT);
+    await click(page, '.tabs [data-tab="train"]');
+    await click(page, '#r-set [data-v="hard"]');
+    await click(page, "#r-start");
+    await page.waitForSelector("#r-type", { timeout: 9000 });
+    const before = (await st(page)).S.stars;
+    await page.fill("#r-type", w); await page.keyboard.press("Enter");
+    s = await st(page);
+    eq(s.S.words[w.toLowerCase()].h, 0); eq(s.S.stars - before, 8 + 5 + 15);
+    await click(page, "#r-next");
+    await click(page, '.tabs [data-tab="dict"]');
+    eq(await page.locator("#d-list .w.green").count(), 1); eq(await page.locator("#d-list .w.red").count(), 0);
+    eq(await page.evaluate(() => getComputedStyle(document.querySelector("#d-list .orf")).fontWeight), "700");
+  });
+
   test("Дым 5: призы — обмен звёзд, список призов от родителей", async ({ page }) => {
     await page.evaluate(() => { localStorage.setItem("rus-slova-v1", JSON.stringify({ stars: 600, total: 600, updatedAt: 1 })); });
     await page.reload(); await page.waitForFunction(() => window.OT);

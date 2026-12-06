@@ -128,8 +128,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .page::after { content: ""; position: absolute; top: 0; bottom: 0; right: 2.2rem; width: 2px; background: var(--pen); opacity: 0.55; }
 .word { font-family: var(--f-print); font-size: clamp(2rem, 8.5vw, 3.6rem); line-height: 1.3; letter-spacing: 0.04em; color: var(--ink); overflow-wrap: anywhere; }
 .word.sm { font-size: clamp(1.4rem, 5vw, 2rem); }
-.word .orf { color: var(--pen); font-weight: 700; }
-.word .orf.ok { color: var(--accent); }
+.word .orf { color: var(--accent); font-weight: 700; }
 .gap { display: inline-block; width: 0.75em; height: 1.05em; margin: 0 0.06em; vertical-align: -0.12em; border-bottom: 4px solid var(--rule); }
 .gap.cur { border-color: var(--accent); background: var(--accent-soft); border-radius: 6px 6px 0 0; }
 .timer { height: 6px; width: 100%; border-radius: 3px; background: var(--line); overflow: hidden; }
@@ -138,7 +137,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .opt { min-width: 96px; min-height: 72px; border: 2px solid var(--line); background: var(--sheet); border-radius: 16px; padding: 6px 18px; font-family: var(--f-print); font-size: 2rem; font-weight: 700; }
 .opt.none { font-family: var(--f-ui); font-size: 1rem; }
 .inp { font-weight: 600; background: var(--sheet); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 48px; width: 100%; min-width: 0; }
-.inp.type { font-family: var(--f-print); font-size: 1.6rem; max-width: 440px; }
+.typewrap { position: relative; max-width: 440px; background: var(--sheet); border-radius: 12px; }
+.inp.type { position: relative; font-family: var(--f-print); font-size: 1.6rem; font-weight: 700; background: transparent; color: transparent; caret-color: var(--ink); }
+.inp.type::placeholder { color: var(--muted); font-weight: 400; opacity: 0.8; }
+.echo { position: absolute; inset: 0; padding: 0 14px; display: flex; align-items: center; overflow: hidden; white-space: pre; pointer-events: none; font-family: var(--f-print); font-size: 1.6rem; font-weight: 700; }
+.echo .g { color: var(--accent); }
+.echo .r { color: var(--pen); background: var(--pen-soft); border-radius: 4px; }
 .inp.shake { animation: shake 0.35s; border-color: var(--pen); }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .inp.shake { animation: none; } }
@@ -156,18 +160,18 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .score { font-size: 2.6rem; font-weight: 800; line-height: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { font-family: var(--f-print); font-size: 1.2rem; background: var(--pen-soft); border-radius: 10px; padding: 4px 12px; }
-.chips .orf { color: var(--pen); font-weight: 700; }
+.chips .orf { color: var(--accent); font-weight: 700; }
 
 /* Dictionary */
 .letters { display: grid; gap: 12px; }
 .letter { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 8px; align-items: start; }
 .letter > b { font-family: var(--f-print); font-size: 1.5rem; color: var(--accent); line-height: 48px; }
 .words { display: flex; flex-wrap: wrap; gap: 6px; }
-.w { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; border: 1px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 4px 12px; font-family: var(--f-print); font-size: 1.15rem; }
-.w .orf { color: var(--pen); font-weight: 700; }
-.w.done { border-color: var(--gold); background: var(--gold-soft); }
-.w.hard { border-color: var(--pen); }
-.w .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pen); }
+.w { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; border: 2px solid var(--line); background: var(--sheet); border-radius: 10px; padding: 4px 12px; font-family: var(--f-print); font-size: 1.15rem; }
+.w .orf { color: var(--accent); font-weight: 700; }
+.w.green { border-color: var(--accent); }
+.w.red { border-color: var(--pen); }
+.legend i { display: inline-block; width: 22px; height: 14px; border-radius: 5px; border: 2px solid var(--line); background: var(--sheet); vertical-align: -2px; margin-right: 6px; }
 .w .lvl { font-family: var(--f-ui); font-size: 0.75rem; font-weight: 800; color: var(--muted); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.88rem; color: var(--muted); }
 
@@ -283,9 +287,10 @@ footer { font-size: 0.85rem; color: var(--muted); }
       <p class="note" id="d-closed" hidden>Словарь закрыт, пока идёт раунд. Закончи раунд и возвращайся.</p>
       <div class="letters" id="d-list"></div>
       <div class="legend" id="d-legend">
-        <span><b style="color:var(--pen)">а</b> опасная буква, её надо запомнить</span>
-        <span>★ слово выучено</span>
-        <span>● в слове была ошибка</span>
+        <span><b style="color:var(--accent)">а</b> букву надо запомнить</span>
+        <span><i></i>светлая рамка: слово ещё не написано 3 раза подряд</span>
+        <span><i style="border-color:var(--accent)"></i>зелёная: 3 раза подряд без ошибки</span>
+        <span><i style="border-color:var(--pen)"></i>красная: была ошибка</span>
         <span>Нажми на слово, чтобы услышать его.</span>
       </div>
     </div>
@@ -342,7 +347,7 @@ footer { font-size: 0.85rem; color: var(--muted); }
       <table>
         <tr><td>Ошибка в слове. Меньше нуля звёзд не бывает</td><td class="minus">−5</td></tr>
         <tr><td>Серия правильных ответов начинается заново</td><td class="minus">серия 0</td></tr>
-        <tr><td>Слово попадает в «трудные» и будет встречаться чаще</td><td class="minus">●</td></tr>
+        <tr><td>Слово получает красную рамку в словаре и встречается чаще</td><td class="minus">рамка</td></tr>
       </table>
     </div>
     <div class="sheet">
@@ -350,12 +355,24 @@ footer { font-size: 0.85rem; color: var(--muted); }
       <table>
         <tr><td>Серия: 3 слова подряд без ошибок, награда за слово удваивается</td><td class="plus">×2</td></tr>
         <tr><td>Серия: 6 слов подряд без ошибок, награда утраивается</td><td class="plus">×3</td></tr>
-        <tr><td>Победа над трудным словом: написал правильно слово, в котором раньше ошибался</td><td class="plus">+5</td></tr>
+        <tr><td>Победа над трудным словом: три раза подряд без ошибки написал слово с красной рамкой</td><td class="plus">+5</td></tr>
         <tr><td>Слово выучено: три раза подряд без ошибки</td><td class="plus">+15</td></tr>
         <tr><td>Чистая тетрадь: весь раунд без единой ошибки</td><td class="plus">+30</td></tr>
         <tr><td>Медаль</td><td class="plus">+25</td></tr>
       </table>
       <p class="muted small">Звания дают за все заработанные звёзды, даже если ты их уже потратил: Ученик 500, Грамотей 1500, Знаток 4000, Мастер слова 8000, Профессор 15000.</p>
+    </div>
+    <div class="sheet">
+      <h2>Цвета</h2>
+      <table>
+        <tr><td>Буквы, которые надо запомнить, написаны зелёным и жирным</td><td class="plus">а</td></tr>
+        <tr><td>Когда пишешь слово, правильная буква становится зелёной</td><td class="plus">зелёная</td></tr>
+        <tr><td>Неправильная буква становится красной. Это уже ошибка: дальше идёт работа над ошибками</td><td class="minus">красная</td></tr>
+        <tr><td>Светлая рамка слова в словаре: слово ещё не написано три раза подряд без ошибки</td><td>светлая</td></tr>
+        <tr><td>Зелёная рамка: слово написано три раза подряд без ошибки</td><td class="plus">зелёная</td></tr>
+        <tr><td>Красная рамка: в слове была ошибка. Она появляется сразу и станет зелёной после трёх правильных ответов подряд</td><td class="minus">красная</td></tr>
+        <tr><td>Слова с красной и светлой рамкой попадаются в заданиях чаще</td><td>чаще</td></tr>
+      </table>
     </div>
     <div class="sheet">
       <h2>Настройки</h2>
@@ -456,7 +473,7 @@ footer { font-size: 0.85rem; color: var(--muted); }
     s.updatedAt = +d.updatedAt || 0;
     if (d.words && typeof d.words === "object") Object.keys(d.words).forEach(function (k) {
       var w = d.words[k]; if (!BYKEY[k] || !w || typeof w !== "object") return;
-      s.words[k] = { b: int(w.b, 99), h: int(w.h, 3), m: w.m ? 1 : 0, n: int(w.n), e: int(w.e) };
+      s.words[k] = { b: int(w.b, 99), h: int(w.h, 1), m: w.m ? 1 : 0, n: int(w.n), e: int(w.e) };
     });
     if (d.medals && typeof d.medals === "object") MEDALS.forEach(function (m) { if (d.medals[m.id]) s.medals[m.id] = 1; });
     if (Array.isArray(d.prizes)) s.prizes = d.prizes.filter(function (p) { return p && typeof p.name === "string" && int(p.cost); }).slice(0, 20)
@@ -598,16 +615,18 @@ footer { font-size: 0.85rem; color: var(--muted); }
   var R = null; // the running round
   var markSet = seg("r-set", function (v) { P.set = v; saveP(); renderSetup(); });
   function hardWords() { return WORDS.filter(function (x) { return peek(x).h > 0; }); }
-  // "Умный набор": first the words with mistakes, then the ones being learned, then new ones, then a learned one or two for review.
+  // "Умный набор": words with a red frame first, then the ones with a white frame (no three right answers in a row yet),
+  // and one or two green ones so that they are not forgotten.
   function pool() {
     if (P.set === "hard") return shuffle(hardWords()).slice(0, 10);
     if (P.set === "abc") return shuffle(WORDS.filter(function (x) { return P.letters.indexOf(x.letter) >= 0; })).slice(0, 10);
-    var hard = shuffle(hardWords()).slice(0, 4);
-    var mid = shuffle(WORDS.filter(function (x) { var s = peek(x); return !s.h && s.n > 0 && s.b < 3; })).slice(0, 3);
-    var fresh = shuffle(WORDS.filter(function (x) { return !peek(x).n; }));
-    var done = shuffle(WORDS.filter(function (x) { var s = peek(x); return !s.h && s.b >= 3; }));
-    var out = hard.concat(mid);
-    [fresh, done, shuffle(WORDS)].forEach(function (src) { src.forEach(function (x) { if (out.length < 10 && out.indexOf(x) < 0) out.push(x); }); });
+    var red = shuffle(hardWords());
+    var white = shuffle(WORDS.filter(function (x) { var s = peek(x); return !s.h && s.b < 3; }));
+    white.sort(function (a, b) { return (peek(b).n > 0) - (peek(a).n > 0); }); // started words before brand-new ones
+    var green = shuffle(WORDS.filter(function (x) { var s = peek(x); return !s.h && s.b >= 3; }));
+    var out = red.slice(0, 5), review = Math.min(green.length, red.length + white.length >= 8 ? 2 : 10);
+    white.forEach(function (x) { if (out.length < 10 - review) out.push(x); });
+    [green, red, white].forEach(function (src) { src.forEach(function (x) { if (out.length < 10 && out.indexOf(x) < 0) out.push(x); }); });
     return shuffle(out);
   }
   function renderSetup() {
@@ -668,13 +687,13 @@ footer { font-size: 0.85rem; color: var(--muted); }
       R.streak++; R.best = Math.max(R.best, R.streak);
       var m = mult(), base = R.hint ? Math.ceil(BASE[R.mode] / 2) : BASE[R.mode];
       R.lines = [[(R.hint ? "Слово с подсказкой" : "Слово без ошибки") + (m > 1 ? ", серия ×" + m : ""), base * m]];
-      if (w.h > 0) { w.h--; if (!w.h) S.fixed++; R.lines.push(["Победа над трудным словом", 5]); }
       w.b++;
+      if (w.b >= 3 && w.h) { w.h = 0; S.fixed++; R.lines.push(["Победа над трудным словом: рамка стала зелёной", 5]); }
       if (w.b >= 3 && !w.m) { w.m = 1; R.lines.push(["Слово выучено", 15]); }
       R.lines.forEach(function (l) { give(l[1]); R.sum.words += l[1]; });
       R.phase = "ok";
     } else {
-      w.e++; w.b = 0; w.h = Math.min(3, w.h + 2);
+      w.e++; w.b = 0; w.h = 1;
       R.streak = 0;
       R.fine = Math.min(5, S.stars); S.stars -= R.fine; R.sum.pen += R.fine;
       R.phase = "fix";
@@ -712,7 +731,7 @@ footer { font-size: 0.85rem; color: var(--muted); }
   }
 
   function typeBox(placeholder) {
-    return '<input class="inp type" id="r-type" type="text" lang="ru" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + placeholder + '" aria-label="' + placeholder + '">';
+    return '<div class="typewrap"><div class="echo" id="r-echo" aria-hidden="true"></div><input class="inp type" id="r-type" type="text" lang="ru" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="' + placeholder + '" aria-label="' + placeholder + '"></div>';
   }
   var SPEAKER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function gainsHTML(lines, total) {
@@ -753,7 +772,7 @@ footer { font-size: 0.85rem; color: var(--muted); }
         '<div class="row"><button type="button" class="btn primary big" data-a="next" id="r-next">Дальше</button></div></div>';
     } else {
       h += '<div class="page"><div class="word">' + wordHTML(x) + "</div></div>";
-      h += '<div class="result no"><span class="mark">Ошибка</span><p>' + (R.note || "Посмотри, как пишется это слово. Опасные буквы выделены красным.") + "</p>" +
+      h += '<div class="result no"><span class="mark">Ошибка</span><p>' + (R.note || "Посмотри, как пишется это слово. Буквы, которые надо запомнить, выделены зелёным.") + "</p>" +
         '<ul class="gains">' + gainsHTML([["Штраф за ошибку, серия сброшена", -R.fine]]) + "</ul>" +
         "<p><b>Работа над ошибками.</b> Напиши слово правильно и получи +2 " + STAR + "</p>" + typeBox("перепиши слово") +
         '<div class="row"><button type="button" class="btn primary big" data-a="fix">Готово</button>' + (voiceOk() ? '<button type="button" class="btn" data-a="say">' + SPEAKER + "Послушать</button>" : "") + "</div></div>";
@@ -774,11 +793,11 @@ footer { font-size: 0.85rem; color: var(--muted); }
     if (a === "say") { say(x.w); if (inp) inp.focus(); }
     else if (a === "hint") { R.hint = true; if (R.mode === "look") R.seen = false; renderRun(); }
     else if (a === "check") {
-      if (!inp.value.trim()) { inp.focus(); return; }
+      if (!inp.value.trim() || inp.readOnly) { inp.focus(); return; }
       var r = check(inp.value, x); answer(r.ok, r.note);
     } else if (a === "fix") {
       if (check(inp.value, x).ok) { give(2); R.sum.fix += 2; save(); renderHud(); next(); }
-      else { inp.value = ""; inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.focus(); }
+      else { inp.value = ""; paint(); inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.focus(); }
     } else if (a === "next") next();
   }
   $("r-task").addEventListener("click", function (e) {
@@ -791,6 +810,30 @@ footer { font-size: 0.85rem; color: var(--muted); }
       return;
     }
     var b = e.target.closest("[data-a]"); if (b && !b.disabled) act(b.dataset.a);
+  });
+  // Every typed letter is compared with the word at once: a right one turns green, a wrong one red.
+  // Returns the place of the first wrong letter, or -1.
+  function paint() {
+    var inp = $("r-type"), echo = $("r-echo"), x = R.list[R.i], bad = -1;
+    var v = inp.value.replace(/^\s+/, ""); if (v !== inp.value) inp.value = v;
+    echo.textContent = "";
+    for (var i = 0; i < v.length; i++) {
+      var t = x.w[i], ok = t !== undefined && (PROPER[x.w] && i === 0 ? v[i] === t : fold(v[i]) === fold(t));
+      if (!ok && bad < 0) bad = i;
+      var sp = document.createElement("span"); sp.className = ok ? "g" : "r"; sp.textContent = v[i]; echo.appendChild(sp);
+    }
+    return bad;
+  }
+  $("r-task").addEventListener("input", function (e) {
+    if (e.target.id !== "r-type" || !R || R.done) return;
+    var bad = paint(), x = R.list[R.i], inp = e.target;
+    if (bad < 0 || R.phase !== "ask") return;
+    // In a task a wrong letter is a mistake straight away: it stays red for a moment, then the work on mistakes opens.
+    var note = PROPER[x.w] && bad === 0 && fold(inp.value[0]) === fold(x.w[0]) ? "Это имя собственное. Оно пишется с большой буквы." : "";
+    var round = R, at = R.i;
+    inp.readOnly = true;
+    clearTimeout(R.timer);
+    R.timer = setTimeout(function () { if (R === round && !R.done && R.i === at && R.phase === "ask") answer(false, note); }, 800);
   });
   $("r-task").addEventListener("keydown", function (e) {
     if (e.key !== "Enter" || e.target.id !== "r-type") return;
@@ -824,13 +867,13 @@ footer { font-size: 0.85rem; color: var(--muted); }
     var busy = !!R && !R.done;
     $("d-closed").hidden = !busy; $("d-list").hidden = busy; $("d-legend").hidden = busy;
     var n = learned(S), hard = hardWords().length;
-    $("d-count").textContent = "выучено " + n + " из " + WORDS.length + (hard ? ", трудных " + hard : "");
+    $("d-count").textContent = "зелёных " + n + " из " + WORDS.length + (hard ? ", красных " + hard : "");
     if (busy) { $("d-list").textContent = ""; return; }
     $("d-list").innerHTML = LETTERS.map(function (c) {
       return '<div class="letter"><b>' + c + '</b><div class="words">' + WORDS.filter(function (x) { return x.letter === c; }).map(function (x) {
-        var s = peek(x), done = s.b >= 3;
-        return '<button type="button" class="w' + (done ? " done" : s.h ? " hard" : "") + '" data-k="' + x.key + '"><span>' + wordHTML(x) + "</span>" +
-          (done ? '<span class="lvl" style="color:var(--gold)">★</span>' : s.h ? '<span class="dot" title="была ошибка"></span>' : s.b ? '<span class="lvl">' + s.b + "/3</span>" : "") + "</button>";
+        var s = peek(x), state = s.h ? "red" : s.b >= 3 ? "green" : "";
+        return '<button type="button" class="w' + (state ? " " + state : "") + '" data-k="' + x.key + '" aria-label="' + x.w + (state === "red" ? ", была ошибка" : state === "green" ? ", выучено" : "") + '"><span>' + wordHTML(x) + "</span>" +
+          (state !== "green" && s.b ? '<span class="lvl">' + s.b + "/3</span>" : "") + "</button>";
       }).join("") + "</div></div>";
     }).join("");
   }
